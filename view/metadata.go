@@ -36,11 +36,6 @@ import (
 	"github.com/apache/iceberg-go/view/internal"
 )
 
-var (
-	ErrInvalidViewMetadata              = errors.New("invalid view metadata")
-	ErrInvalidViewMetadataFormatVersion = errors.New("invalid or missing format-version in view metadata")
-)
-
 const (
 	// LastAddedID is used in place of ID fields (e.g. schema, version) to indicate that
 	// the last added instance of that type should be used.

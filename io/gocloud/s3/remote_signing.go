@@ -31,8 +31,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/apache/iceberg-go/internal/remotesigning"
-	"github.com/apache/iceberg-go/io"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
 	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
@@ -41,6 +39,9 @@ import (
 	smithyauth "github.com/aws/smithy-go/auth"
 	smithymiddleware "github.com/aws/smithy-go/middleware"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
+
+	"github.com/apache/iceberg-go/internal/remotesigning"
+	"github.com/apache/iceberg-go/io"
 )
 
 func remoteSigningEnabled(props map[string]string) bool {
@@ -375,23 +376,11 @@ func hasRemoteSigningChecksum(input any) bool {
 
 func noSigningRedirects(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
-type remoteSigningError struct {
-	err       error
-	retryable bool
-}
-
 func (e *remoteSigningError) Error() string        { return e.err.Error() }
 func (e *remoteSigningError) Unwrap() error        { return e.err }
 func (e *remoteSigningError) RetryableError() bool { return e.retryable }
 
 func permanentSigningError(err error) error { return &remoteSigningError{err: err} }
-
-// Signed query parameters and signer URLs may contain credentials. Keep the
-// original error available to errors.Is/As without including that URL in logs.
-type signingTransportError struct {
-	cause   error
-	message string
-}
 
 func (e *signingTransportError) Error() string { return e.message }
 func (e *signingTransportError) Unwrap() error { return e.cause }

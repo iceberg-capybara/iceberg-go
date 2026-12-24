@@ -40,15 +40,6 @@ import (
 // escapes remain literal.
 type SchemeFactory func(ctx context.Context, parsed *url.URL, props map[string]string) (IO, error)
 
-var (
-	// ErrSchemeAlreadyRegistered indicates that a registry already has a factory for a scheme.
-	ErrSchemeAlreadyRegistered = errors.New("io scheme already registered")
-	// ErrInvalidSchemeFactory indicates that an attempt was made to register a nil factory.
-	ErrInvalidSchemeFactory = errors.New("io scheme factory is nil")
-	// ErrNilFileIO indicates that a scheme factory returned nil without an error.
-	ErrNilFileIO = errors.New("io scheme factory returned nil FileIO")
-)
-
 // Registry manages FileIO factories for URI schemes. A registry may be used by
 // multiple goroutines. Factories run without the registry lock held, so they
 // may register other schemes or load additional FileIO instances.

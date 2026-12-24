@@ -38,8 +38,6 @@ const (
 	reqAssertLastAssignedPartitionID = "assert-last-assigned-partition-id"
 )
 
-var ErrInvalidRequirement = errors.New("invalid requirement")
-
 // A Requirement is a validation rule that must be satisfied before attempting to
 // make and commit changes to a table. Requirements are used to ensure that the
 // table is in a valid state before making changes.
@@ -230,8 +228,6 @@ func (b baseRequirement) GetType() string {
 func requirementFailed(format string, args ...any) error {
 	return &requirementError{msg: fmt.Sprintf(format, args...)}
 }
-
-type requirementError struct{ msg string }
 
 func (e *requirementError) Error() string { return e.msg }
 

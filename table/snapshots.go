@@ -20,7 +20,7 @@ package table
 import (
 	"context"
 	"encoding/json"
-	"errors"
+
 	"fmt"
 	"iter"
 	"maps"
@@ -41,12 +41,6 @@ const (
 	OpReplace   Operation = "replace"
 	OpOverwrite Operation = "overwrite"
 	OpDelete    Operation = "delete"
-)
-
-var (
-	ErrInvalidOperation  = errors.New("invalid operation value")
-	ErrMissingOperation  = errors.New("missing operation key")
-	ErrInvalidRowLineage = errors.New("invalid row lineage")
 )
 
 // ValidOperation ensures that a given string is one of the valid operation

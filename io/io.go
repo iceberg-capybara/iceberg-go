@@ -344,8 +344,6 @@ func (f ioFS) Remove(ctx context.Context, name string) error {
 }
 
 var (
-	ErrIOSchemeNotFound = errors.New("io scheme not registered")
-
 	errMissingReadDir  = errors.New("fs.File directory missing ReadDir method")
 	errMissingSeek     = errors.New("fs.File missing Seek method")
 	errMissingReadAt   = errors.New("fs.File missing ReadAt")

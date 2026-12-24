@@ -40,59 +40,6 @@ import (
 // implementations.
 const StandardDefaultDataKeyLength = 16
 
-// Sentinel errors returned by [StandardEncryptionManager].
-var (
-	// ErrKeyIDRequired is returned by
-	// [StandardEncryptionManager.NewEncryptedOutputFile] when keyID is empty.
-	// StandardEncryptionManager always encrypts, so it requires the table's
-	// encryption key ID; use [PlaintextEncryptionManager] for unencrypted
-	// tables instead of passing an empty keyID here.
-	ErrKeyIDRequired = errors.New("encryption: StandardEncryptionManager requires a non-empty keyID")
-
-	// ErrKeyMetadataRequired is returned by
-	// [StandardEncryptionManager.NewDecryptedInputFile] and
-	// [StandardEncryptionManager.NewDecryptedInputFileWithLength] when
-	// keyMetadata is empty. StandardEncryptionManager always decrypts, so it requires the
-	// per-file key metadata produced by
-	// [StandardEncryptionManager.NewEncryptedOutputFile].
-	ErrKeyMetadataRequired = errors.New("encryption: StandardEncryptionManager requires non-empty key metadata")
-
-	// ErrUnsupportedKeyMetadataVersion is returned when key metadata starts
-	// with a version byte other than the one this package understands.
-	ErrUnsupportedKeyMetadataVersion = errors.New("encryption: unsupported key metadata version")
-
-	// ErrInvalidStreamHeader is returned when the AES GCM Stream header (the
-	// "AGS1" magic and little-endian plain block length at the start of an
-	// encrypted file, per the Iceberg AES GCM Stream spec) is missing,
-	// truncated, or declares a block length other than the fixed 1 MiB.
-	ErrInvalidStreamHeader = errors.New("encryption: invalid AES GCM Stream header")
-
-	// ErrInvalidKeyMetadata is returned by
-	// [StandardEncryptionManager.NewDecryptedInputFile] and
-	// [StandardEncryptionManager.NewDecryptedInputFileWithLength] when key
-	// metadata is not a well-formed StandardKeyMetadata record or fails basic
-	// sanity checks (e.g. a truncated record, a missing or wrong-sized AAD
-	// prefix, or a missing or impossible encrypted length). Key metadata is
-	// untrusted input on a crypto read path, so it is validated rather than
-	// trusted blindly.
-	ErrInvalidKeyMetadata = errors.New("encryption: invalid key metadata")
-
-	// ErrOutputFileClosed is returned by [standardOutputFile.Write] when
-	// called after a successful Close. It wraps [fs.ErrClosed] so callers can
-	// test with errors.Is(err, fs.ErrClosed). A Write after a failed flush or
-	// a failed Close returns that original error instead.
-	ErrOutputFileClosed = fmt.Errorf("encryption: write to closed StandardEncryptionManager output file: %w", fs.ErrClosed)
-
-	// ErrBlockTruncated is returned by [standardInputFile.ReadAt] when the
-	// underlying storage returns fewer ciphertext bytes for a block than its
-	// recorded length requires, indicating the file was truncated at rest.
-	// This is distinct from [ErrCiphertextTooShort], which [KeyManagementClient]
-	// implementations use for a too-short wrapped key or KMS-encrypted
-	// payload; keeping them separate lets a caller tell a malformed KMS blob
-	// apart from a short block read.
-	ErrBlockTruncated = errors.New("encryption: block truncated: read fewer ciphertext bytes than expected")
-)
-
 // Constants describing the Iceberg AES GCM Stream ("AGS1") wire format used
 // for the ciphertext produced by [StandardEncryptionManager]. See
 // https://iceberg.apache.org/gcm-stream-spec/ for the full specification.

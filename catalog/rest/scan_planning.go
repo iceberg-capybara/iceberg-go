@@ -28,6 +28,7 @@ import (
 	"fmt"
 	"maps"
 	"math/rand/v2"
+
 	"net/http"
 	"runtime"
 	"slices"
@@ -36,14 +37,15 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/errgroup"
+	"golang.org/x/sync/semaphore"
+
 	"github.com/apache/iceberg-go"
 	"github.com/apache/iceberg-go/catalog"
 	"github.com/apache/iceberg-go/internal/scanmetrics"
 	"github.com/apache/iceberg-go/internal/uuid"
 	iceio "github.com/apache/iceberg-go/io"
 	"github.com/apache/iceberg-go/table"
-	"golang.org/x/sync/errgroup"
-	"golang.org/x/sync/semaphore"
 )
 
 // Compile-time proof that the REST catalog satisfies the table planner seam.
@@ -52,38 +54,6 @@ var _ table.ScanPlanner = (*Catalog)(nil)
 // Compile-time proof that the REST catalog exposes the optional full-capability
 // extension used by table.Scan's auto planning mode.
 var _ table.FullRemoteScanPlanner = (*Catalog)(nil)
-
-// ErrPlanExpired is returned when polling a plan that the server no longer
-// knows about: a fetchPlanningResult 404 whose error.type is exactly
-// NoSuchPlanIdException. It is distinct from a table/namespace-gone 404
-// (catalog.ErrNoSuchTable / catalog.ErrNoSuchNamespace) so the polling layer can
-// tell retry-with-a-new-plan from abort. A bare or unrecognized 404 stays an
-// ambiguous ErrRESTError rather than being guessed as an expiry.
-var ErrPlanExpired = fmt.Errorf("%w: scan plan expired", ErrRESTError)
-
-// ErrNoSuchPlanTask is returned when fetchScanTasks is called with a plan-task
-// handle the server no longer knows about: a 404 whose error.type is
-// NoSuchPlanTaskException. It is distinct from a table/namespace-gone 404 so a
-// caller fanning out over plan-task handles can tell an expired handle from the
-// table having vanished.
-var ErrNoSuchPlanTask = fmt.Errorf("%w: scan plan task not found", ErrRESTError)
-
-// ErrPlanFailed is returned by PlanTableScan and FetchPlanningResult when the
-// server reports a failed plan. The returned error is a *PlanFailedError, so the
-// structured PlanningError detail is reachable via errors.As.
-var ErrPlanFailed = fmt.Errorf("%w: scan plan failed", ErrRESTError)
-
-// ErrPlanCancelled is returned by FetchPlanningResult when polling a plan that
-// was cancelled (by this client or another). Like a failed plan it is terminal,
-// so it surfaces as an error rather than a (resp, nil) the if-err idiom skips.
-var ErrPlanCancelled = fmt.Errorf("%w: scan plan cancelled", ErrRESTError)
-
-// ErrPlanPollExhausted is returned by WaitForPlan when polling reaches
-// WaitForPlanOptions.MaxRetries without the plan completing while the context is
-// still live. It bounds a plan that stays submitted forever when the caller
-// passes no context deadline, and is the Go analogue of Java's
-// RemotePlanTimeoutException.
-var ErrPlanPollExhausted = fmt.Errorf("%w: scan plan polling exhausted retries", ErrRESTError)
 
 // REST error.type values the scan-planning 404 responses carry. The spec models
 // a 404 on these endpoints as one of several distinct not-found conditions;
@@ -124,14 +94,6 @@ var fetchScanTasksErrorTypes = map[string]error{
 	errTypeNoSuchPlanTask:  ErrNoSuchPlanTask,
 	errTypeNoSuchTable:     catalog.ErrNoSuchTable,
 	errTypeNoSuchNamespace: catalog.ErrNoSuchNamespace,
-}
-
-// PlanFailedError carries the server's structured PlanningError detail for a
-// failed plan. It satisfies errors.Is(err, ErrPlanFailed) so callers can branch
-// on the failure with the if-err idiom while still reaching the detail via
-// errors.As.
-type PlanFailedError struct {
-	Detail *PlanningError
 }
 
 func (e *PlanFailedError) Error() string {

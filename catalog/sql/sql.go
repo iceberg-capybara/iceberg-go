@@ -31,14 +31,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/apache/iceberg-go"
-	"github.com/apache/iceberg-go/catalog"
-	"github.com/apache/iceberg-go/catalog/internal"
-	"github.com/apache/iceberg-go/io"
-	"github.com/apache/iceberg-go/metrics"
-	"github.com/apache/iceberg-go/table"
-	"github.com/apache/iceberg-go/table/maintenance"
-	"github.com/apache/iceberg-go/view"
 	mysql "github.com/go-sql-driver/mysql"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect"
@@ -50,6 +42,15 @@ import (
 	"github.com/uptrace/bun/dialect/sqlitedialect"
 	"github.com/uptrace/bun/extra/bundebug"
 	"github.com/uptrace/bun/schema"
+
+	"github.com/apache/iceberg-go"
+	"github.com/apache/iceberg-go/catalog"
+	"github.com/apache/iceberg-go/catalog/internal"
+	"github.com/apache/iceberg-go/io"
+	"github.com/apache/iceberg-go/metrics"
+	"github.com/apache/iceberg-go/table"
+	"github.com/apache/iceberg-go/table/maintenance"
+	"github.com/apache/iceberg-go/view"
 )
 
 type SupportedDialect string
@@ -458,11 +459,6 @@ func isSQLiteBusyError(err error) bool {
 func isSQLiteReadOnlyError(err error) bool {
 	return strings.Contains(err.Error(), "readonly database")
 }
-
-// sqliteLockWaitError reports a write lock SQLite did not grant within the
-// connection's busy_timeout. SQLite has already waited, so retrySerializableWriteTx
-// returns it as is: retrying would multiply busy_timeout by the attempt count.
-type sqliteLockWaitError struct{ err error }
 
 func (e *sqliteLockWaitError) Error() string {
 	return "failed to acquire sqlite write lock within busy_timeout: " + e.err.Error()

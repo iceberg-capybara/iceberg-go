@@ -43,14 +43,6 @@ const (
 	NullsLast  NullOrder = "nulls-last"
 )
 
-var (
-	ErrInvalidSortOrderID   = errors.New("invalid sort order ID")
-	ErrInvalidSortSourceID  = errors.New("invalid sort source ID")
-	ErrInvalidTransform     = errors.New("invalid transform, must be a valid transform string or a transform object")
-	ErrInvalidSortDirection = errors.New("invalid sort direction, must be 'asc' or 'desc'")
-	ErrInvalidNullOrder     = errors.New("invalid null order, must be 'nulls-first' or 'nulls-last'")
-)
-
 // orderBinding tells the decoder whether the sort order it reads is already
 // bound to a schema, which decides how strictly source IDs are validated.
 type orderBinding bool

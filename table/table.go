@@ -30,6 +30,7 @@ import (
 	"maps"
 	"math"
 	"math/rand/v2"
+
 	"runtime"
 	"slices"
 	"strings"
@@ -37,80 +38,18 @@ import (
 
 	"github.com/apache/arrow-go/v18/arrow"
 	"github.com/apache/arrow-go/v18/arrow/array"
+
 	"github.com/apache/iceberg-go"
+
+	"github.com/klauspost/compress/zstd"
+	"golang.org/x/sync/errgroup"
+
 	"github.com/apache/iceberg-go/internal"
 	"github.com/apache/iceberg-go/internal/uuid"
 	icebergio "github.com/apache/iceberg-go/io"
 	"github.com/apache/iceberg-go/metrics"
 	tblutils "github.com/apache/iceberg-go/table/internal"
-	"github.com/klauspost/compress/zstd"
-	"golang.org/x/sync/errgroup"
 )
-
-// ErrCommitFailed means a concurrent change caused the failure. A new
-// transaction built from a reloaded table may succeed. Catalogs return it
-// when a commit loses to a concurrent modification (e.g. HTTP 409 Conflict
-// from the REST catalog, or a commit requirement that no longer holds), and
-// catalog implementations should wrap it so callers can detect conflicts
-// with errors.Is(err, table.ErrCommitFailed). Calling Transaction.Commit
-// again retries the conflict unless the error also matches
-// ErrTransactionUnusable.
-//
-// After refresh, these failures match ErrCommitFailed: a stale requirement,
-// a validator conflict, a deleted commit branch, or a replanned expiry that
-// changes whether a non-main commit branch is removed.
-//
-// These failures do not: a commit branch that became a tag, a replaced table,
-// a diverged base snapshot, files to rewrite that a concurrent commit removed,
-// disabled GC for snapshot expiry, or a staged update that cannot apply after
-// refresh without a conflict reported by the metadata builder.
-// An ErrCommitFailed retry loop stops on these failures. ErrDataFilesMissing,
-// returned on any attempt when a delete references data files that are
-// missing, does not match either.
-var ErrCommitFailed = errors.New("commit failed, refresh and try again")
-
-// ErrCommitRejected means the catalog rejected a commit without writing
-// anything. It is the Go equivalent of Java's CleanableFailure.
-// Unlike Java, the REST catalog treats every 400 commit response as a
-// rejection, including one with error type IllegalArgumentException, since the
-// server rejected the request either way.
-//
-// Transaction.Commit does not retry it. A later Commit refreshes and tries
-// again, returning ErrTransactionUnusable if a staged update cannot apply
-// to the refreshed table.
-// Staged files are retained. Files created during retries are deleted unless
-// the transaction can reuse them. Errors that also match ErrCommitFailed
-// are treated as conflicts.
-var ErrCommitRejected = errors.New("commit rejected")
-
-// ErrTransactionUnusable means this transaction can't be committed again,
-// because after a refresh the commit fails a check that every later attempt
-// would fail too. An error can match both ErrTransactionUnusable and
-// ErrCommitFailed, in which case a new transaction built from a reloaded
-// table may still succeed. The checks are a requirement the retry loop does
-// not rebase (a pinned ref, the schema, partition spec or sort order, or a
-// non-replayable commit whose branch has moved), a validator conflict with a
-// concurrent commit, a diverged base snapshot, files to rewrite that a
-// concurrent commit removed, a commit branch that became a tag or was
-// deleted, a replaced table, or a staged update that cannot apply after
-// refresh. With snapshot expiry, they also include disabled GC and replanning
-// that changes whether a commit branch other than main is removed. Only the
-// commit branch's head assertion is rebased. A staged update that cannot
-// apply keeps the builder's error as its cause. Transaction.Commit also
-// returns it, on any attempt, when a delete references data files that are
-// missing (ErrDataFilesMissing), or when a RowDelta, AddDataFiles or
-// AddDataFilesByPath retry detects a duplicate live data file path
-// (ErrDuplicateDataFiles).
-var ErrTransactionUnusable = errors.New("transaction cannot be committed again")
-
-// ErrWriteIORequired is returned by write paths when the table's file system
-// does not implement io.WriteFileIO. Commit retries also fail fast on this
-// condition because manifest-list rebuilds need write access; skipping that
-// rebuild can reintroduce stale-parent data loss. Callers should use
-// errors.Is(err, ErrWriteIORequired) to detect the precise condition, or
-// errors.Is(err, iceberg.ErrNotImplemented) for compatibility with older
-// WriteRecords behavior.
-var ErrWriteIORequired = fmt.Errorf("%w: file system does not implement WriteFileIO", iceberg.ErrNotImplemented)
 
 const allManifestsMaxWorkers = 16
 
@@ -128,11 +67,6 @@ func requireWriteFileIO(fs icebergio.IO) (icebergio.WriteFileIO, error) {
 
 	return wfs, nil
 }
-
-// ErrSnapshotNotFound is returned (wrapped) by metadata lookups when a
-// snapshot ID does not exist in the table's snapshot list. Tests pin meaning
-// via errors.Is(err, ErrSnapshotNotFound).
-var ErrSnapshotNotFound = errors.New("snapshot not found")
 
 type FSysF func(ctx context.Context) (icebergio.IO, error)
 
@@ -1127,11 +1061,6 @@ func validateNonRebasedRequirements(reqs []Requirement, branch string, pinned ma
 }
 
 const noReplayHint = "commit carries snapshot-relative delete-file removals and cannot be replayed; reload the table and rebuild the removals"
-
-// commitStateUnknownError marks a CommitTable failure after which the catalog
-// may have accepted the commit. Every other doCommit failure committed
-// nothing.
-type commitStateUnknownError struct{ err error }
 
 func (e *commitStateUnknownError) Error() string { return e.err.Error() }
 

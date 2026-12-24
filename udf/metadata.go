@@ -23,7 +23,7 @@ package udf
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
+
 	"fmt"
 	"io"
 	"maps"
@@ -33,11 +33,6 @@ import (
 
 	"github.com/apache/iceberg-go"
 	"github.com/apache/iceberg-go/internal/uuid"
-)
-
-var (
-	ErrInvalidUDFMetadata              = errors.New("invalid UDF metadata")
-	ErrInvalidUDFMetadataFormatVersion = errors.New("invalid or missing format-version in UDF metadata")
 )
 
 const (

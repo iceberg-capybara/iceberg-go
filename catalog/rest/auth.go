@@ -113,14 +113,6 @@ func (o *OAuth2AuthManager) authHeader(tok any, err error) (string, string, erro
 	return "Authorization", token.Type() + " " + token.AccessToken, nil
 }
 
-// oauthError wraps OAuth2 error details and implements the error chain
-// so that errors.Is(err, ErrOAuthError) returns true.
-type oauthError struct {
-	code string
-	desc string
-	uri  string
-}
-
 func (e oauthError) Error() string {
 	msg := e.code
 	if e.desc != "" {

@@ -29,15 +29,6 @@ import (
 	"slices"
 )
 
-// ErrNotPuffinFile is returned by NewReader when the input does not carry a
-// Puffin container: the file is too short to hold the header magic, or its
-// leading bytes are not the Puffin magic. A file that starts with the magic
-// but is truncated or has a broken footer is a damaged Puffin file and does
-// NOT wrap this error. Callers that can still consume the payload by other
-// means (e.g. a deletion vector addressed by content_offset) may test for it
-// with errors.Is.
-var ErrNotPuffinFile = errors.New("puffin: not a puffin file")
-
 // ReaderAtSeeker combines io.ReaderAt and io.Seeker for reading Puffin files.
 // This interface is implemented by *os.File, *bytes.Reader, and similar types.
 type ReaderAtSeeker interface {

@@ -2138,12 +2138,6 @@ func maxBy[S ~[]E, E any](elems S, extract func(e E) int) int {
 	return m
 }
 
-var (
-	ErrInvalidMetadataFormatVersion = errors.New("invalid or missing format-version in table metadata")
-	ErrInvalidMetadata              = errors.New("invalid metadata")
-	ErrPartitionSpecNotFound        = errors.New("partition spec not found")
-)
-
 type versionScopedField struct {
 	name       string
 	introduced int

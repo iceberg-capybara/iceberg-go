@@ -37,6 +37,10 @@ import (
 	"sync/atomic"
 	"time"
 
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/clientcredentials"
+	"golang.org/x/sync/semaphore"
+
 	"github.com/apache/iceberg-go"
 	"github.com/apache/iceberg-go/catalog"
 	"github.com/apache/iceberg-go/internal/remotesigning"
@@ -45,9 +49,6 @@ import (
 	"github.com/apache/iceberg-go/table"
 	"github.com/apache/iceberg-go/udf"
 	"github.com/apache/iceberg-go/view"
-	"golang.org/x/oauth2"
-	"golang.org/x/oauth2/clientcredentials"
-	"golang.org/x/sync/semaphore"
 )
 
 var (
@@ -105,19 +106,6 @@ const (
 )
 
 var (
-	ErrRESTError            = errors.New("REST error")
-	ErrBadRequest           = fmt.Errorf("%w: bad request", ErrRESTError)
-	ErrForbidden            = fmt.Errorf("%w: forbidden", ErrRESTError)
-	ErrUnauthorized         = fmt.Errorf("%w: unauthorized", ErrRESTError)
-	ErrAuthorizationExpired = fmt.Errorf("%w: authorization expired", ErrRESTError)
-	ErrServiceUnavailable   = fmt.Errorf("%w: service unavailable", ErrRESTError)
-	ErrServerError          = fmt.Errorf("%w: server error", ErrRESTError)
-	// ErrCommitFailed wraps both ErrRESTError and table.ErrCommitFailed
-	// so that callers can detect retryable commit conflicts via
-	// errors.Is(err, table.ErrCommitFailed).
-	ErrCommitFailed       = fmt.Errorf("%w: %w", ErrRESTError, table.ErrCommitFailed)
-	ErrCommitStateUnknown = fmt.Errorf("%w: commit failed due to unknown reason", ErrRESTError)
-	ErrOAuthError         = fmt.Errorf("%w: oauth error", ErrRESTError)
 
 	// These statuses mean the catalog did not change the table.
 	errCommitBadRequest   = fmt.Errorf("%w: %w", ErrBadRequest, table.ErrCommitRejected)
@@ -155,17 +143,6 @@ func init() {
 	catalog.MustRegister(string(catalog.REST), reg)
 	catalog.MustRegister("http", reg)
 	catalog.MustRegister("https", reg)
-}
-
-type errorResponse struct {
-	Message string   `json:"message"`
-	Type    string   `json:"type"`
-	Code    int      `json:"code"`
-	Stack   []string `json:"stack,omitempty"`
-
-	wrapping   error
-	statusCode int
-	retryAfter string
 }
 
 type contextKey string

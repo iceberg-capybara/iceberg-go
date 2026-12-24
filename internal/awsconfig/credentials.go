@@ -18,11 +18,8 @@
 package awsconfig
 
 import (
-	"errors"
 	"fmt"
 )
-
-var ErrIncompleteStaticCredentials = errors.New("incomplete static AWS credentials")
 
 // ValidateStaticCredentials ensures a session token is only configured with
 // the complete key pair required by AWS static credential providers.

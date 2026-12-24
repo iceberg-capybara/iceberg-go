@@ -39,13 +39,14 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/errgroup"
+
 	"github.com/apache/iceberg-go"
 	iceberginternal "github.com/apache/iceberg-go/internal"
 	"github.com/apache/iceberg-go/internal/fileuri"
 	"github.com/apache/iceberg-go/internal/uuid"
 	"github.com/apache/iceberg-go/io"
 	"github.com/apache/iceberg-go/table"
-	"golang.org/x/sync/errgroup"
 )
 
 // PrefixMismatchMode defines how to handle cases where candidate files have different
@@ -255,11 +256,6 @@ type OrphanCleanupPlan struct {
 	metadataWithoutUUID table.Metadata
 	metadataLocation    string
 }
-
-// ErrStaleOrphanCleanupPlan marks a plan that cannot be safely executed against
-// the current table. Execution refreshes a copy of the table, so callers must
-// refresh or reload their table before planning again after this error.
-var ErrStaleOrphanCleanupPlan = errors.New("orphan cleanup plan is stale")
 
 // Files returns a copy of the files in the cleanup plan.
 func (p OrphanCleanupPlan) Files() []string {

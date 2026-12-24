@@ -29,7 +29,7 @@ package catalog
 
 import (
 	"context"
-	"errors"
+
 	"fmt"
 	"io"
 	"iter"
@@ -50,22 +50,6 @@ const (
 	DynamoDB Type = "dynamodb"
 	SQL      Type = "sql"
 	Hadoop   Type = "hadoop"
-)
-
-var (
-	// ErrNoSuchTable is returned when a table does not exist in the catalog.
-	ErrNoSuchTable            = errors.New("table does not exist")
-	ErrNoSuchNamespace        = errors.New("namespace does not exist")
-	ErrInvalidIdentifier      = errors.New("identifier is invalid")
-	ErrNamespaceAlreadyExists = errors.New("namespace already exists")
-	ErrTableAlreadyExists     = errors.New("table already exists")
-	ErrCatalogNotFound        = errors.New("catalog type not registered")
-	ErrNamespaceNotEmpty      = errors.New("namespace is not empty")
-	ErrNoSuchView             = errors.New("view does not exist")
-	ErrViewAlreadyExists      = errors.New("view already exists")
-	ErrNoSuchFunction         = errors.New("function does not exist")
-	ErrEmptyCommitList        = errors.New("commit list must not be empty")
-	ErrMissingIdentifier      = errors.New("every table commit must have a valid identifier")
 )
 
 type PropertiesUpdateSummary struct {

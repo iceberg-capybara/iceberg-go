@@ -32,18 +32,6 @@ import (
 // implementations.
 const KMSTypeKey = "kms-type"
 
-var (
-	// ErrKMSTypeNotFound is returned by [KMSRegistry.Load] when the
-	// requested KMS has not been registered.
-	ErrKMSTypeNotFound = errors.New("encryption: kms type not found")
-
-	// ErrKMSAlreadyRegistered is returned when a factory name is already in use.
-	ErrKMSAlreadyRegistered = errors.New("encryption: kms factory already registered")
-
-	// ErrInvalidKMSRegistration is returned for an empty name or nil factory.
-	ErrInvalidKMSRegistration = errors.New("encryption: invalid kms registration")
-)
-
 // KMSFactory creates a [KeyManagementClient] from catalog/table properties.
 // Factories receive the caller's context and full property map.
 type KMSFactory func(ctx context.Context, props map[string]string) (KeyManagementClient, error)

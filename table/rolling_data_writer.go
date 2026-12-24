@@ -19,7 +19,7 @@ package table
 
 import (
 	"context"
-	"errors"
+
 	"fmt"
 	"iter"
 	"log/slog"
@@ -32,15 +32,13 @@ import (
 	"github.com/apache/arrow-go/v18/arrow/compute"
 	"github.com/apache/arrow-go/v18/arrow/extensions"
 	"github.com/apache/arrow-go/v18/parquet/variant"
+
 	"github.com/apache/iceberg-go"
+
 	"github.com/apache/iceberg-go/internal/uuid"
 	iceio "github.com/apache/iceberg-go/io"
 	tblutils "github.com/apache/iceberg-go/table/internal"
 )
-
-// ErrWriterClosed is returned when records are added to a writer after its
-// streaming goroutine has already stopped.
-var ErrWriterClosed = errors.New("writer is closed")
 
 // rollingDataWriterQueueCapacity is the default capacity of a rolling
 // writer's record channel. Each buffered record batch is retained until

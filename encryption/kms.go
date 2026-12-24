@@ -22,31 +22,10 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
-	"errors"
+
 	"fmt"
 	"io"
 	"sync"
-)
-
-// Sentinel errors returned by [KeyManagementClient] implementations. Callers
-// should test with [errors.Is] rather than string matching.
-var (
-	// ErrUnknownKeyID is returned when a KMS client is asked to wrap or unwrap
-	// with a key ID it does not know about.
-	ErrUnknownKeyID = errors.New("encryption: unknown key ID")
-
-	// ErrInvalidKeyLength is returned when a key or requested key length is not
-	// valid for the underlying cipher (for example, a KEK that is not 16, 24,
-	// or 32 bytes for AES, or a DEK request of length <= 0).
-	ErrInvalidKeyLength = errors.New("encryption: invalid key length")
-
-	// ErrCiphertextTooShort is returned when a wrapped key or encrypted payload
-	// is smaller than the minimum required (e.g. the AES-GCM nonce prefix).
-	ErrCiphertextTooShort = errors.New("encryption: ciphertext too short")
-
-	// ErrAuthenticationFailed is returned when an authenticated decryption
-	// primitive rejects its input (tampering, wrong key, or corruption).
-	ErrAuthenticationFailed = errors.New("encryption: authentication failed")
 )
 
 // KeyManagementClient is the interface for a Key Management Service (KMS) that

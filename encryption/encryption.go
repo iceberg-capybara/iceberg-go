@@ -31,23 +31,8 @@ package encryption
 
 import (
 	"context"
-	"errors"
 
 	icebergio "github.com/apache/iceberg-go/io"
-)
-
-var (
-	// ErrKeyIDNotSupported is returned by [PlaintextEncryptionManager.NewEncryptedOutputFile]
-	// when a caller supplies a non-empty keyID. Accepting the keyID but writing
-	// plaintext would fail open: the caller believes the file is encrypted, but
-	// no encryption is actually performed.
-	ErrKeyIDNotSupported = errors.New("encryption: PlaintextEncryptionManager does not support a non-empty keyID; configure a real EncryptionManager")
-
-	// ErrKeyMetadataNotSupported is returned by [PlaintextEncryptionManager.NewDecryptedInputFile]
-	// when a caller supplies non-empty key metadata. Ignoring the metadata and
-	// returning the raw bytes would fail open: the caller would silently read
-	// encrypted bytes as if they were plaintext.
-	ErrKeyMetadataNotSupported = errors.New("encryption: PlaintextEncryptionManager does not support non-empty key metadata; configure a real EncryptionManager")
 )
 
 // EncryptionKeyMetadata is the opaque per-file key metadata blob embedded in

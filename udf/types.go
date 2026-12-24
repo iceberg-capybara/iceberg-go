@@ -19,7 +19,7 @@ package udf
 
 import (
 	"encoding/json"
-	"errors"
+
 	"fmt"
 	"slices"
 	"strings"
@@ -27,10 +27,6 @@ import (
 
 	"github.com/apache/iceberg-go"
 )
-
-// ErrInvalidUDFType is returned when a UDF parameter or return type
-// does not conform to the UDF spec's Types section.
-var ErrInvalidUDFType = errors.New("invalid UDF type")
 
 // Type represents a UDF parameter or return type as defined by the UDF
 // spec. UDF types are Iceberg types without field IDs: primitives are

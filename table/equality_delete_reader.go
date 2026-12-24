@@ -22,7 +22,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/binary"
-	"errors"
+
 	"fmt"
 	"maps"
 	"math"
@@ -36,17 +36,15 @@ import (
 	"github.com/apache/arrow-go/v18/arrow/bitutil"
 	"github.com/apache/arrow-go/v18/arrow/compute"
 	"github.com/apache/arrow-go/v18/arrow/memory"
+
 	"github.com/apache/iceberg-go"
+
+	"golang.org/x/sync/errgroup"
+
 	iceinternal "github.com/apache/iceberg-go/internal"
 	iceio "github.com/apache/iceberg-go/io"
 	"github.com/apache/iceberg-go/table/internal"
-	"golang.org/x/sync/errgroup"
 )
-
-var ErrAmbiguousEqualityColumn = errors.New("equality delete column is ambiguous")
-
-// ErrConflictingEqualityDeleteMetadata indicates incompatible metadata for one delete-file path.
-var ErrConflictingEqualityDeleteMetadata = errors.New("conflicting equality delete metadata")
 
 // equalityDeleteSet holds the set of delete keys and the column names
 // used to look them up in data records. Each set corresponds to one

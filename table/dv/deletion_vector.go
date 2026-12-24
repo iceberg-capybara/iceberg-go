@@ -47,8 +47,6 @@ const (
 	dvReferencedDataFileProperty = "referenced-data-file"
 )
 
-var ErrInvalidDeletionVector = errors.New("invalid deletion vector")
-
 const (
 	// DVMagicNumber is the magic number for deletion vectors.
 	// Spec bytes: D1 D3 39 64 (big-endian) = 0x6439D3D1 (little-endian uint32)

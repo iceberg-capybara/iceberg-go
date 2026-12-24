@@ -106,11 +106,6 @@ const (
 	WriteUpdateIsolationLevelDefault = IsolationSerializable
 )
 
-// ErrInvalidIsolationLevel is returned when a configured isolation level
-// value is invalid. It is terminal for the current commit attempt and does
-// not wrap ErrCommitFailed, so config errors are not retried as conflicts.
-var ErrInvalidIsolationLevel = errors.New("invalid isolation level")
-
 // readIsolationLevel returns the isolation level for the given
 // property key, falling back to defVal when the key is absent.
 func readIsolationLevel(props iceberg.Properties, key string, defVal IsolationLevel) (IsolationLevel, error) {
@@ -127,47 +122,6 @@ func readIsolationLevel(props iceberg.Properties, key string, defVal IsolationLe
 		return defVal, fmt.Errorf("%w: %q for property %q", ErrInvalidIsolationLevel, v, key)
 	}
 }
-
-// ErrCommitDiverged is returned when the committer's base snapshot is
-// no longer on the branch, so conflict validation cannot enumerate
-// concurrent snapshots. The committer must refresh and rebuild their
-// commit from the new base — naive retry would fail identically.
-//
-// Unlike ErrConflictingDataFiles and ErrConflictingDeleteFiles,
-// ErrCommitDiverged does NOT wrap ErrCommitFailed: it is terminal for
-// the current attempt. This mirrors Java's ValidationException, which
-// the SnapshotProducer retry machinery does not catch.
-var ErrCommitDiverged = errors.New("commit diverged: base snapshot is no longer on the branch")
-
-// ErrConflictingDataFiles is returned when a concurrent commit added data
-// files that satisfy the committer's conflict filter. It wraps ErrCommitFailed:
-// a new transaction built from a reloaded table may succeed.
-var ErrConflictingDataFiles = fmt.Errorf("%w: concurrent data files added", ErrCommitFailed)
-
-// ErrDuplicateDataFiles is returned when a RowDelta adds the same data file
-// path twice or when a retry finds a concurrent addition of that path still
-// live. It does not wrap ErrCommitFailed: refreshing the table alone cannot
-// resolve a collision. The caller must use a different data file path.
-var ErrDuplicateDataFiles = errors.New("duplicate data file path")
-
-// ErrConflictingDeleteFiles is returned when a concurrent commit added
-// delete files that could mask rows the committer is writing or replacing.
-// It wraps ErrCommitFailed: a new transaction built from a reloaded table
-// may succeed.
-var ErrConflictingDeleteFiles = fmt.Errorf("%w: concurrent delete files added", ErrCommitFailed)
-
-// ErrDataFilesMissing is returned when data files the committer
-// explicitly references (e.g. the target of a position delete) are
-// not live, for example because a concurrent commit removed them or an
-// operation staged earlier in the same transaction did. The same delete
-// can never apply, so retrying it cannot succeed: the caller must
-// rebuild the delete against the current table.
-//
-// Like ErrCommitDiverged, it does NOT wrap ErrCommitFailed, and when
-// Transaction.Commit fails with it the error also matches
-// ErrTransactionUnusable. This mirrors Java's ValidationException,
-// which the SnapshotProducer retry machinery does not catch.
-var ErrDataFilesMissing = errors.New("referenced data files missing")
 
 // conflictContext carries the inputs every validator needs: the
 // latest catalog state (current) and the filesystem used to read

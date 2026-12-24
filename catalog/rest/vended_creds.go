@@ -29,17 +29,13 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/semaphore"
+
 	"github.com/apache/iceberg-go"
 	"github.com/apache/iceberg-go/internal/adlsauth"
 	"github.com/apache/iceberg-go/internal/remotesigning"
 	iceio "github.com/apache/iceberg-go/io"
-	"golang.org/x/sync/semaphore"
 )
-
-// ErrVendedCredentialsExpired is returned when a cached FileIO's vended creds
-// expired with no endpoint to renew them (as a scan plan's own creds), so the
-// caller sees this instead of undiagnosable storage 403s.
-var ErrVendedCredentialsExpired = fmt.Errorf("%w: vended storage credentials expired", ErrRESTError)
 
 const (
 	keyS3TokenExpiresAtMs = "s3.session-token-expires-at-ms"

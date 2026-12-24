@@ -19,7 +19,7 @@ package table
 
 import (
 	"encoding/json"
-	"errors"
+
 	"fmt"
 	"reflect"
 
@@ -35,8 +35,6 @@ const (
 	BranchRef RefType = "branch"
 	TagRef    RefType = "tag"
 )
-
-var ErrInvalidRefType = errors.New("invalid snapshot ref type, should be 'branch' or 'tag'")
 
 // SnapshotRef represents the reference information for a specific snapshot
 type SnapshotRef struct {

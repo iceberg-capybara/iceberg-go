@@ -29,11 +29,6 @@ import (
 	"github.com/apache/iceberg-go/internal/fieldids"
 )
 
-type ErrIncompatibleSchema struct {
-	fields        []IncompatibleField
-	formatVersion int
-}
-
 func (e ErrIncompatibleSchema) Error() string {
 	var problems strings.Builder
 	for _, f := range e.fields {

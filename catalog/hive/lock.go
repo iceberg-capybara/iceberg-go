@@ -22,15 +22,13 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/beltran/gohive/hive_metastore"
 )
-
-// ErrLockAcquisitionFailed is returned when a lock cannot be acquired after all retries.
-var ErrLockAcquisitionFailed = errors.New("failed to acquire lock")
 
 const pendingLockCleanupTimeout = 5 * time.Second
 

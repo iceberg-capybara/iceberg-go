@@ -32,9 +32,10 @@ import (
 	"sync"
 	"time"
 
-	icebergio "github.com/apache/iceberg-go/io"
 	"gocloud.dev/blob"
 	"gocloud.dev/gcerrors"
+
+	icebergio "github.com/apache/iceberg-go/io"
 )
 
 // blobOpenFile describes a single open blob as a File.
@@ -76,15 +77,6 @@ func (f *blobOpenFile) Stat() (fs.FileInfo, error) { return f, nil }
 
 // KeyExtractor extracts the object key from an input path.
 type KeyExtractor func(path string) (string, error)
-
-// ErrEmptyObjectKey is returned by object location extractors when a URI names
-// a bucket or container but no object key within it.
-var ErrEmptyObjectKey = errors.New("object key is empty")
-
-// ErrUnsupportedObjectAuthority is returned when this single-bucket FileIO is
-// asked to access a URI for another bucket or container. Load a FileIO for that
-// URI to access it; this backend does not route across authorities.
-var ErrUnsupportedObjectAuthority = errors.New("object URI authority is not supported by this FileIO")
 
 // ObjectLocation is a parsed object-store URI:
 // the scheme, the authority owning the object, and the object key within that authority.

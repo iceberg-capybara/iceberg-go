@@ -20,7 +20,7 @@ package table
 import (
 	"bytes"
 	"context"
-	"errors"
+
 	"fmt"
 	"iter"
 	"math"
@@ -28,12 +28,9 @@ import (
 
 	"github.com/apache/arrow-go/v18/arrow"
 	"github.com/apache/arrow-go/v18/arrow/array"
+
 	"github.com/apache/iceberg-go"
 )
-
-// ErrChangelogBufferLimit indicates that one snapshot's changes exceed a
-// normalization buffer limit. No changes from that snapshot have been emitted.
-var ErrChangelogBufferLimit = errors.New("changelog normalization buffer limit exceeded")
 
 // ChangelogNormalizationOptions configures per-snapshot carryover removal and
 // optional update images. Its zero value removes carryovers without inferring
